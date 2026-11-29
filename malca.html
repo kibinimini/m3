@@ -13,7 +13,6 @@
         
         body, html {
             margin: 0; padding: 0; height: 100%;
-            /* רקע מלכותי - סגול עמוק וזהב */
             background: radial-gradient(circle at center, #2e004f 0%, #150024 60%, #000000 100%);
             overflow: hidden; 
             font-family: 'Heebo', sans-serif;
@@ -44,8 +43,34 @@
             text-align: center; position: relative;
         }
 
+        /* --- מסך 0: קוד סיווג (כספת) --- */
+        #auth-container { display: flex; flex-direction: column; align-items: center; transition: 0.5s; width: 85%; max-width: 350px; }
+        #auth-container h2 { margin: 0 0 15px 0; color: #ffd700; letter-spacing: 1px; font-size: 22px; }
+        
+        .pass-input {
+            background: rgba(0,0,0,0.4); border: 2px solid rgba(255,215,0,0.4);
+            color: white; font-family: 'Heebo', sans-serif; font-size: 18px;
+            padding: 12px 20px; border-radius: 10px; text-align: center;
+            width: 100%; box-sizing: border-box; margin-bottom: 15px; outline: none;
+            transition: all 0.3s;
+        }
+        .pass-input:focus { border-color: #ffd700; box-shadow: 0 0 15px rgba(255,215,0,0.3); }
+        
+        .submit-btn {
+            background: linear-gradient(90deg, rgba(46,0,79,0.8), rgba(255,215,0,0.3));
+            border: 1px solid #ffd700; color: #ffd700; padding: 10px 25px;
+            border-radius: 8px; font-family: 'Heebo', sans-serif; font-size: 18px;
+            font-weight: bold; cursor: pointer; transition: 0.2s;
+        }
+        .submit-btn:active { transform: scale(0.95); }
+        
+        .error-msg { color: #ff4d4d; font-size: 14px; min-height: 20px; margin-top: 10px; font-weight: 500; }
+        
+        .shake { animation: shakeAnim 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shakeAnim { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-6px, 0, 0); } 40%, 60% { transform: translate3d(6px, 0, 0); } }
+
         /* --- מסך 1: סורק --- */
-        #scanner-container { display: flex; flex-direction: column; align-items: center; transition: 0.5s; }
+        #scanner-container { display: none; flex-direction: column; align-items: center; transition: 0.5s; }
         #scanner-container h2 { margin: 0 0 10px 0; color: #ffd700; letter-spacing: 2px; text-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
         
         .fingerprint-wrapper { position: relative; width: 130px; height: 130px; margin: 30px auto; }
@@ -53,25 +78,20 @@
             width: 100%; height: 100%; border-radius: 50%; background: rgba(0, 0, 0, 0.6);
             display: flex; justify-content: center; align-items: center;
             font-size: 60px; color: #ffd700; cursor: pointer;
-            border: 2px solid rgba(255, 215, 0, 0.4);
-            box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
-            transition: all 0.3s;
-            user-select: none; -webkit-touch-callout: none;
+            border: 2px solid rgba(255, 215, 0, 0.4); box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+            transition: all 0.3s; user-select: none; -webkit-touch-callout: none;
         }
         .fingerprint.scanning { background: rgba(255, 215, 0, 0.2); box-shadow: 0 0 40px rgba(255, 215, 0, 0.8); transform: scale(0.95); }
         
         .scan-line {
             position: absolute; top: -10%; left: -10%; width: 120%; height: 6px;
-            background: #fff; box-shadow: 0 0 20px #fff, 0 0 40px #ffd700;
-            display: none; border-radius: 50%; z-index: 5;
+            background: #fff; box-shadow: 0 0 20px #fff, 0 0 40px #ffd700; display: none; border-radius: 50%; z-index: 5;
         }
         @keyframes scanSweep { 0% { top: -10%; opacity: 0; } 15% { opacity: 1; } 50% { top: 110%; } 85% { opacity: 1; } 100% { top: -10%; opacity: 0; } }
         #scan-status { margin-top: 20px; height: 20px; color: #ffd700; font-weight: 700; font-size: 16px; }
 
         /* --- מסך 2: חידון המפקדות --- */
-        #quiz-container {
-            display: none; flex-direction: column; align-items: center; width: 100%; max-width: 400px; z-index: 20; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-        }
+        #quiz-container { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 400px; z-index: 20; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
         #quiz-title { font-size: 24px; color: #ffd700; margin-bottom: 30px; text-shadow: 0 0 10px #ffd700; font-weight: 900; }
         
         .cmd-btn {
@@ -82,77 +102,71 @@
         }
         .cmd-btn:active { transform: scale(0.95); }
 
-        /* אנימציות העפה מצחיקות לכפתורים */
         .anim-explode { animation: popExplode 0.5s forwards; }
         @keyframes popExplode { 50% { transform: scale(1.5); filter: brightness(2); } 100% { transform: scale(0); opacity: 0; } }
-        
         .anim-snatch { animation: snatchRight 0.4s forwards cubic-bezier(0.6, -0.28, 0.735, 0.045); }
         @keyframes snatchRight { 100% { transform: translateX(200vw) rotate(45deg); opacity: 0; } }
-        
         .anim-fall { animation: dropDown 0.6s forwards ease-in; }
         @keyframes dropDown { 100% { transform: translateY(100vh) rotate(-20deg); opacity: 0; } }
-        
         .anim-shrink { animation: shrinkAway 0.4s forwards; }
         @keyframes shrinkAway { 100% { transform: scale(0) rotate(720deg); opacity: 0; } }
-        
         .anim-flyup { animation: flyUp 0.5s forwards ease-out; }
         @keyframes flyUp { 100% { transform: translateY(-100vh) scale(0.5); opacity: 0; } }
 
         /* --- מסך 3: כניסת המלכה --- */
-        #avia-reveal {
-            display: none; flex-direction: column; align-items: center; position: absolute;
-            top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 30;
-        }
-        #reveal-name {
-            font-size: 55px; font-weight: 900; color: white; text-shadow: 0 0 30px #ffd700;
-            transform: translateY(-50vh); opacity: 0; transition: all 2s cubic-bezier(0.2, 0.8, 0.2, 1);
-        }
+        #avia-reveal { display: none; flex-direction: column; align-items: center; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 30; }
+        #reveal-name { font-size: 55px; font-weight: 900; color: white; text-shadow: 0 0 30px #ffd700; transform: translateY(-50vh); opacity: 0; transition: all 2s cubic-bezier(0.2, 0.8, 0.2, 1); }
         #reveal-name.descend { transform: translateY(0); opacity: 1; }
-        
-        #reveal-crown {
-            font-size: 80px; position: absolute; top: -70px; transform: translateY(-30vh) scale(3); opacity: 0;
-            transition: all 1s cubic-bezier(0.5, 1.5, 0.4, 1); filter: drop-shadow(0 0 20px #ffd700);
-        }
+        #reveal-crown { font-size: 80px; position: absolute; top: -70px; transform: translateY(-30vh) scale(3); opacity: 0; transition: all 1s cubic-bezier(0.5, 1.5, 0.4, 1); filter: drop-shadow(0 0 20px #ffd700); }
         #reveal-crown.land { transform: translateY(0) scale(1); opacity: 1; }
 
-        /* טרנזישן מטורף */
-        #crazy-flash {
-            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: white; z-index: 100; opacity: 0; pointer-events: none; transition: 1s;
-        }
+        #crazy-flash { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: white; z-index: 100; opacity: 0; pointer-events: none; transition: 1s; }
 
         /* --- מסך 4: הברכה --- */
-        #text-container {
-            display: none; max-width: 90%; width: 500px;
-            text-align: right; line-height: 1.8; font-size: 19px;
-        }
-        .window-header {
-            display: flex; justify-content: space-between; align-items: center;
-            border-bottom: 1px solid rgba(255, 215, 0, 0.3); padding-bottom: 12px; margin-bottom: 20px;
-        }
+        #text-container { display: none; max-width: 90%; width: 500px; text-align: right; line-height: 1.8; font-size: 19px; }
+        .window-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 215, 0, 0.3); padding-bottom: 12px; margin-bottom: 20px; }
         .window-title { font-size: 14px; color: #ffd700; font-weight: 700; letter-spacing: 1px; }
-        .watermark {
-            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            font-size: 180px; color: rgba(255, 215, 0, 0.04); z-index: 0; pointer-events: none;
-        }
+        .watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 180px; color: rgba(255, 215, 0, 0.04); z-index: 0; pointer-events: none; }
         .text-content { position: relative; z-index: 2; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
 
         #cursor { display: inline-block; width: 3px; height: 20px; background: #ffd700; animation: blink 0.8s infinite; margin-right: 4px; vertical-align: middle; }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
+        /* כפתורי סיום */
+        .btn-row { display: flex; flex-direction: column; gap: 12px; margin-top: 30px; position: relative; z-index: 10; display: none; }
+        
+        .end-btn {
+            width: 100%; border-radius: 12px; font-family: 'Heebo', sans-serif; font-size: 17px;
+            font-weight: 700; cursor: pointer; transition: 0.3s; padding: 14px 20px;
+        }
+        
         #download-btn {
-            display: none; margin-top: 30px; width: 100%; position: relative; z-index: 10;
             background: linear-gradient(90deg, rgba(46,0,79,0.9), rgba(255,215,0,0.3));
-            border: 1px solid #ffd700; color: #ffd700; padding: 14px 20px; border-radius: 12px; 
-            font-family: 'Heebo', sans-serif; font-size: 18px; font-weight: 700; cursor: pointer; transition: 0.3s;
+            border: 1px solid #ffd700; color: #ffd700;
         }
         #download-btn:active { background: #ffd700; color: #2e004f; transform: scale(0.98); }
+        
+        #whatsapp-btn {
+            background: linear-gradient(90deg, #128C7E, #25D366);
+            border: 1px solid #25D366; color: white;
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+        }
+        #whatsapp-btn:active { transform: scale(0.98); filter: brightness(0.9); }
     </style>
 </head>
 <body>
 
     <div id="gold-particles"></div>
     <div id="crazy-flash"></div>
+
+    <!-- שלב 0: מסך סיסמה -->
+    <div id="auth-container" class="glass-panel">
+        <h2>הזנת קוד סיווג</h2>
+        <p style="font-size: 14px; opacity: 0.8; margin-bottom: 20px;">התיק חסוי. הקלידי קוד לגישה:</p>
+        <input type="text" id="pass-input" class="pass-input" placeholder="קוד סודי..." autocomplete="off">
+        <button class="submit-btn" onclick="checkPassword()">אימות נתונים</button>
+        <div id="pass-error" class="error-msg"></div>
+    </div>
 
     <!-- שלב 1: סורק -->
     <div id="scanner-container" class="glass-panel">
@@ -190,61 +204,46 @@
         <div class="text-content">
             <span id="typed-text"></span><span id="cursor"></span>
         </div>
-        <button id="download-btn"><i class="fa-solid fa-scroll"></i> שמירת המגילה</button>
+        
+        <div class="btn-row" id="btn-actions">
+            <button id="download-btn" class="end-btn" onclick="downloadImage()"><i class="fa-solid fa-scroll"></i> שמירת המגילה</button>
+            <button id="whatsapp-btn" class="end-btn" onclick="openWhatsApp()"><i class="fa-brands fa-whatsapp" style="font-size: 20px;"></i> לזימון החייל בוואטסאפ</button>
+        </div>
     </div>
 
     <script>
-        // רקע חלקיקי זהב
-        const particlesContainer = document.getElementById('gold-particles');
-        for(let i = 0; i < 40; i++) {
-            let p = document.createElement('div');
-            p.className = 'gold-dust';
-            p.style.left = Math.random() * 100 + 'vw';
-            p.style.width = (Math.random() * 4 + 2) + 'px';
-            p.style.height = p.style.width;
-            p.style.animationDuration = (Math.random() * 10 + 10) + 's';
-            p.style.animationDelay = (Math.random() * -20) + 's';
-            particlesContainer.appendChild(p);
-        }
-
-        // מערכת סאונד מקיפה
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         let audioCtx, scanOscillator;
 
         const initAudio = () => { if(!audioCtx) audioCtx = new AudioContext(); if(audioCtx.state === 'suspended') audioCtx.resume(); };
 
+        // אפקטים קוליים
         const playScanSound = () => {
             if(!audioCtx) return;
-            scanOscillator = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
+            scanOscillator = audioCtx.createOscillator(); const gain = audioCtx.createGain();
             scanOscillator.connect(gain); gain.connect(audioCtx.destination);
             scanOscillator.type = 'triangle'; scanOscillator.frequency.value = 400;
-            gain.gain.setValueAtTime(0, audioCtx.currentTime);
-            gain.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 0.1);
             scanOscillator.start();
         };
-
         const stopScanSound = () => { if(scanOscillator) { scanOscillator.stop(); scanOscillator.disconnect(); scanOscillator = null; } };
 
         const playPopSound = () => {
             if(!audioCtx) return;
             const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
             osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.type = 'sine'; osc.frequency.setValueAtTime(300, audioCtx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.2);
+            osc.type = 'sine'; osc.frequency.setValueAtTime(300, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.2);
             gain.gain.setValueAtTime(0.2, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
             osc.start(); osc.stop(audioCtx.currentTime + 0.2);
         };
 
         const playAngelicChoir = () => {
             if(!audioCtx) return;
-            // אקורד שמיימי (C Major 7)
             [261.63, 329.63, 392.00, 493.88].forEach((freq, i) => {
                 let osc = audioCtx.createOscillator(); let gain = audioCtx.createGain();
                 osc.connect(gain); gain.connect(audioCtx.destination);
                 osc.type = 'sine'; osc.frequency.value = freq;
-                gain.gain.setValueAtTime(0, audioCtx.currentTime);
-                gain.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 1 + (i*0.2));
+                gain.gain.setValueAtTime(0, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 1 + (i*0.2));
                 gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 5);
                 osc.start(); osc.stop(audioCtx.currentTime + 5);
             });
@@ -268,7 +267,53 @@
             osc.start(); osc.stop(audioCtx.currentTime + 0.05);
         };
 
-        // לוגיקת סורק טביעת אצבע
+        const playUnlockSound = () => {
+            initAudio();
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.type = 'sine'; osc.frequency.setValueAtTime(800, audioCtx.currentTime); osc.frequency.setValueAtTime(1200, audioCtx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0, audioCtx.currentTime); gain.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        };
+
+        // רקע חלקיקי זהב
+        const particlesContainer = document.getElementById('gold-particles');
+        for(let i = 0; i < 40; i++) {
+            let p = document.createElement('div'); p.className = 'gold-dust';
+            p.style.left = Math.random() * 100 + 'vw'; p.style.width = (Math.random() * 4 + 2) + 'px'; p.style.height = p.style.width;
+            p.style.animationDuration = (Math.random() * 10 + 10) + 's'; p.style.animationDelay = (Math.random() * -20) + 's';
+            particlesContainer.appendChild(p);
+        }
+
+        // --- לוגיקת כספת (סיסמה) ---
+        const checkPassword = () => {
+            initAudio(); // חובה כדי להתחיל אינטראקציה במכשירי אפל
+            const input = document.getElementById('pass-input').value.trim();
+            const err = document.getElementById('pass-error');
+            const authCont = document.getElementById('auth-container');
+            
+            if(input === 'קתלני') {
+                playUnlockSound();
+                err.innerText = "";
+                authCont.style.opacity = '0';
+                setTimeout(() => {
+                    authCont.style.display = 'none';
+                    const scanCont = document.getElementById('scanner-container');
+                    scanCont.style.display = 'flex';
+                    // טריק לאנימציית כניסה רכה
+                    scanCont.style.opacity = '0';
+                    setTimeout(() => scanCont.style.opacity = '1', 50);
+                }, 500);
+            } else {
+                err.innerText = "שגיאה: מורשה למפקדות קטלניות בלבד.";
+                authCont.classList.remove('shake');
+                void authCont.offsetWidth; // מאלץ את הדפדפן להפעיל את האנימציה מחדש
+                authCont.classList.add('shake');
+            }
+        };
+
+        // --- לוגיקת סורק טביעת אצבע ---
         const fpBtn = document.getElementById('fingerprint-btn');
         const scanLine = document.getElementById('scan-line');
         const scanStatus = document.getElementById('scan-status');
@@ -306,7 +351,7 @@
         fpBtn.addEventListener('mousedown', startScan); fpBtn.addEventListener('touchstart', startScan, {passive: false});
         window.addEventListener('mouseup', stopScan); window.addEventListener('touchend', stopScan);
 
-        // לוגיקת החידון
+        // --- לוגיקת החידון ---
         let clickedCount = 0;
         window.blastButton = function(btn, animClass) {
             if(btn.disabled) return;
@@ -320,7 +365,7 @@
             }
         };
 
-        // כניסת המלכה
+        // --- כניסת המלכה והטרנזישן ---
         const aviaReveal = document.getElementById('avia-reveal');
         const revealName = document.getElementById('reveal-name');
         const revealCrown = document.getElementById('reveal-crown');
@@ -331,19 +376,9 @@
             quizContainer.style.display = 'none';
             aviaReveal.style.display = 'flex';
             
-            // ירידת המלאך והסאונד
-            setTimeout(() => {
-                playAngelicChoir();
-                revealName.classList.add('descend');
-            }, 100);
+            setTimeout(() => { playAngelicChoir(); revealName.classList.add('descend'); }, 100);
+            setTimeout(() => { revealCrown.classList.add('land'); playCrownDing(); }, 2000);
 
-            // נפילת הכתר
-            setTimeout(() => {
-                revealCrown.classList.add('land');
-                playCrownDing();
-            }, 2000);
-
-            // טרנזישן מטורף
             setTimeout(() => {
                 flash.style.opacity = '1';
                 setTimeout(() => {
@@ -355,9 +390,9 @@
             }, 4500);
         };
 
-        // כתיבת הברכה
+        // --- כתיבת הברכה ---
         const typedTextElement = document.getElementById('typed-text');
-        const downloadBtn = document.getElementById('download-btn');
+        const btnActions = document.getElementById('btn-actions');
         const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
         const typeString = async (text, speed = 45) => {
@@ -434,10 +469,13 @@
             await typeString("דביר 🫡", 70);
             
             await sleep(1000);
-            downloadBtn.style.display = 'block';
+            // מציג את כפתורי הסיום
+            btnActions.style.display = 'flex';
         };
 
-        downloadBtn.addEventListener('click', () => {
+        // --- פעולות כפתורי סיום ---
+        const downloadBtn = document.getElementById('download-btn');
+        window.downloadImage = () => {
             downloadBtn.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> מכין מגילה...";
             document.getElementById('cursor').style.display = 'none'; 
             
@@ -453,7 +491,14 @@
                     document.getElementById('cursor').style.display = 'inline-block';
                 }, 3000);
             });
-        });
+        };
+
+        // פתיחת וואטסאפ עם הטקסט המוכן
+        window.openWhatsApp = () => {
+            const phone = "972529696769";
+            const text = encodeURIComponent("הפיה האהובה עלי");
+            window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+        };
     </script>
 </body>
 </html>
