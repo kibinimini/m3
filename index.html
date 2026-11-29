@@ -3,255 +3,394 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>למפקדת 3</title>
-    <!-- ספרייה קטנה שמאפשרת הורדת תמונה של המסך -->
+    <title>תיק חקירה: מעמקים</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700;900&display=swap');
         
         body, html {
             margin: 0; padding: 0; height: 100%;
-            /* רקע של ים וצלילה */
-            background: linear-gradient(to bottom, #00122a, #005c97);
+            /* רקע של צלילת עומק (Deep Sea) */
+            background: linear-gradient(to bottom, #001224 0%, #003666 40%, #00609a 100%);
             overflow: hidden; 
             font-family: 'Heebo', sans-serif;
             color: white; 
             display: flex; align-items: center; justify-content: center;
         }
 
-        /* בועות עולות של צלילה */
+        /* בועות עולות עם תנועת זיגזג (Wobble) */
         .bubble {
             position: absolute; bottom: -20px;
             background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255,255,255,0.3);
             border-radius: 50%;
-            animation: rise infinite ease-in;
+            z-index: 2;
         }
         @keyframes rise {
-            0% { transform: translateY(0) scale(1); opacity: 0; }
-            50% { opacity: 1; }
-            100% { transform: translateY(-100vh) scale(1.5); opacity: 0; }
+            0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(-120vh) translateX(20px) scale(1.5); opacity: 0; }
+        }
+        @keyframes wobble {
+            0% { margin-left: 0; }
+            100% { margin-left: 20px; }
         }
 
-        /* אזור סורק טביעת האצבע */
-        #scanner-container {
-            display: flex; flex-direction: column; align-items: center; z-index: 10;
-            transition: opacity 0.5s; text-align: center; padding: 20px;
+        /* ממשק זכוכית של צוללת */
+        .glass-panel {
+            background: rgba(0, 18, 40, 0.6);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-top: 1px solid rgba(77, 238, 234, 0.4);
+            border-bottom: 1px solid rgba(77, 238, 234, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 0 20px rgba(77, 238, 234, 0.1);
+            padding: 40px 30px;
+            z-index: 10;
+            text-align: center;
+            position: relative;
         }
-        #scanner-container h2 { margin-bottom: 5px; color: #4deeea; }
-        #scanner-container p { margin-top: 0; color: #aeeeee; font-size: 14px; }
+
+        /* סורק טביעת אצבע ביומטרי */
+        #scanner-container h2 { margin-top: 0; margin-bottom: 10px; color: #4deeea; text-transform: uppercase; letter-spacing: 2px; }
+        #scanner-container p { color: #a5d8d7; font-size: 15px; margin-top: 5px; }
+        
+        .fingerprint-wrapper { position: relative; width: 130px; height: 130px; margin: 30px auto; }
         
         .fingerprint {
-            width: 100px; height: 120px;
-            border: 2px solid rgba(77, 238, 234, 0.4);
-            border-radius: 30px; position: relative;
-            margin-top: 20px; overflow: hidden;
-            box-shadow: 0 0 20px rgba(77, 238, 234, 0.2);
+            width: 100%; height: 100%; border-radius: 50%;
+            background: rgba(0, 0, 0, 0.5);
             display: flex; justify-content: center; align-items: center;
-            font-size: 50px; 
-            /* מונע בחירת טקסט בטעות בנייד */
+            font-size: 60px; color: #4deeea;
             user-select: none; -webkit-touch-callout: none; cursor: pointer;
-            background: rgba(0,0,0,0.2);
+            border: 2px solid rgba(77, 238, 234, 0.3);
+            box-shadow: 0 0 15px rgba(77, 238, 234, 0.2);
+            transition: all 0.3s;
         }
-        .scan-line {
-            position: absolute; top: 0; left: 0; width: 100%; height: 4px;
-            background: #4deeea; box-shadow: 0 0 12px #4deeea;
-            display: none; z-index: 2;
-        }
-        @keyframes scan {
-            0% { top: 0; } 50% { top: 100%; } 100% { top: 0; }
+        
+        .fingerprint.scanning {
+            background: rgba(77, 238, 234, 0.15);
+            box-shadow: 0 0 30px rgba(77, 238, 234, 0.6);
+            transform: scale(0.95);
         }
 
-        /* אזור הטקסט שיופיע אחרי הסריקה */
+        .scan-line {
+            position: absolute; top: -10%; left: -10%; width: 120%; height: 5px;
+            background: #fff; box-shadow: 0 0 20px #fff, 0 0 40px #4deeea;
+            display: none; border-radius: 50%; z-index: 5;
+        }
+        @keyframes scanSweep {
+            0% { top: -10%; opacity: 0; } 
+            15% { opacity: 1; }
+            50% { top: 110%; } 
+            85% { opacity: 1; }
+            100% { top: -10%; opacity: 0; }
+        }
+
+        #scan-status {
+            margin-top: 20px; height: 20px; color: #4deeea; 
+            font-weight: 700; font-size: 16px; letter-spacing: 1px;
+        }
+
+        /* טקסט הברכה */
         #text-container {
-            display: none; max-width: 85%; width: 400px; z-index: 10;
-            background: rgba(0, 18, 42, 0.6); padding: 30px;
-            border-radius: 15px; box-shadow: 0 0 25px rgba(0,0,0,0.7);
+            display: none; max-width: 90%; width: 500px;
             text-align: right; line-height: 1.8; font-size: 20px;
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(77, 238, 234, 0.2);
         }
         
         #cursor {
-            display: inline-block; width: 3px; background: #4deeea;
-            animation: blink 0.8s infinite; margin-right: 2px;
+            display: inline-block; width: 3px; height: 22px; background: #4deeea;
+            animation: blink 0.8s infinite; margin-right: 4px; vertical-align: bottom;
         }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
-        /* כפתור הורדה */
+        /* כפתור הורדה למזכרת */
         #download-btn {
-            display: none; margin-top: 30px; width: 100%;
-            background: rgba(77, 238, 234, 0.1); 
+            display: none; margin-top: 40px; width: 100%;
+            background: linear-gradient(90deg, rgba(0, 18, 42, 0.8), rgba(77, 238, 234, 0.2));
             border: 1px solid #4deeea; color: #4deeea;
-            padding: 12px 20px; border-radius: 8px; 
-            font-family: 'Heebo', sans-serif; font-size: 16px; 
+            padding: 16px 20px; border-radius: 12px; 
+            font-family: 'Heebo', sans-serif; font-size: 18px; font-weight: 700;
             cursor: pointer; transition: 0.3s;
         }
-        #download-btn:active { background: #4deeea; color: #00122a; }
+        #download-btn:active { background: #4deeea; color: #00122a; transform: scale(0.98); }
     </style>
 </head>
 <body>
 
-    <!-- אנימציית הבועות רקע -->
     <div id="bubbles"></div>
 
-    <!-- מצב 1: מסך הפתיחה והסורק -->
-    <div id="scanner-container">
-        <h2>אימות מפקדת מצ"ח נדרש 🛑</h2>
-        <p>הניחי והחזיקי את האצבע על הסורק לזיהוי</p>
-        <div class="fingerprint" id="fingerprint-btn">
-            👆
+    <!-- מסך הסורק -->
+    <div id="scanner-container" class="glass-panel">
+        <h2>סיווג ביומטרי נדרש</h2>
+        <p>מערכת חקירות / תיק צלילה מס' 3</p>
+        <p style="font-size: 12px; opacity: 0.7;">הניחי אצבע על הסונאר לזיהוי</p>
+        
+        <div class="fingerprint-wrapper">
+            <div class="fingerprint" id="fingerprint-btn">
+                <i class="fa-solid fa-fingerprint"></i>
+            </div>
             <div class="scan-line" id="scan-line"></div>
         </div>
-        <p id="scan-status" style="margin-top: 20px; height: 20px; color: #4deeea; font-weight: bold; font-size: 16px;"></p>
+        
+        <p id="scan-status"></p>
     </div>
 
-    <!-- מצב 2: מסך הברכה -->
-    <div id="text-container">
-        <span id="typed-text"></span><span id="cursor">&nbsp;</span>
-        <button id="download-btn">📸 שמירת למזכרת</button>
+    <!-- מסך הברכה -->
+    <div id="text-container" class="glass-panel">
+        <span id="typed-text"></span><span id="cursor"></span>
+        <button id="download-btn"><i class="fa-solid fa-download"></i> שמירת יומן חקירה</button>
     </div>
 
     <script>
-        // 1. יצירת הבועות בים
+        // 1. יצירת בועות מעמקים
         const bubblesContainer = document.getElementById('bubbles');
-        for(let i = 0; i < 20; i++) {
+        for(let i = 0; i < 30; i++) {
             let b = document.createElement('div');
             b.className = 'bubble';
             b.style.left = Math.random() * 100 + 'vw';
-            b.style.width = Math.random() * 30 + 10 + 'px';
+            b.style.width = Math.random() * 15 + 5 + 'px';
             b.style.height = b.style.width;
-            b.style.animationDuration = (Math.random() * 6 + 4) + 's';
+            let duration = (Math.random() * 8 + 5);
+            b.style.animation = `rise ${duration}s infinite ease-in, wobble 2s infinite ease-in-out alternate`;
             b.style.animationDelay = Math.random() * 5 + 's';
             bubblesContainer.appendChild(b);
         }
 
-        // 2. לוגיקת סורק טביעת האצבע
+        // 2. מנוע סאונד - יצירת צלילים באמצעות קוד (ללא קבצים חיצוניים)
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+        let scanOscillator;
+
+        const initAudio = () => {
+            if(!audioCtx) {
+                audioCtx = new AudioContext();
+            }
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+        };
+
+        // סאונד רדאר/סורק אצבע
+        const playScanSound = () => {
+            if(!audioCtx) return;
+            scanOscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            scanOscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            scanOscillator.type = 'triangle';
+            scanOscillator.frequency.setValueAtTime(300, audioCtx.currentTime);
+            scanOscillator.frequency.linearRampToValueAtTime(500, audioCtx.currentTime + 1);
+            
+            gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + 0.1);
+            
+            scanOscillator.start();
+        };
+
+        const stopScanSound = () => {
+            if(scanOscillator) {
+                scanOscillator.stop();
+                scanOscillator.disconnect();
+                scanOscillator = null;
+            }
+        };
+
+        // צליל אישור זיהוי הצלחה
+        const playSuccessSound = () => {
+            if(!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, audioCtx.currentTime); 
+            osc.frequency.setValueAtTime(1318.51, audioCtx.currentTime + 0.1); 
+            
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.5);
+        };
+
+        // תקתוק הקלדה של הברכה
+        const playTypeSound = () => {
+            if(!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(800 + Math.random()*200, audioCtx.currentTime);
+            
+            gainNode.gain.setValueAtTime(0.02, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.05);
+        };
+
+        // 3. לוגיקת סורק טביעת האצבע
         const fpBtn = document.getElementById('fingerprint-btn');
         const scanLine = document.getElementById('scan-line');
         const scanStatus = document.getElementById('scan-status');
         const scannerContainer = document.getElementById('scanner-container');
         const textContainer = document.getElementById('text-container');
+        
         let scanTimer;
         let isSuccess = false;
 
+        window.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+
         const startScan = (e) => {
             if(isSuccess) return;
-            // מניעת פתיחת תפריט "קליק ימני" בנייד בעת לחיצה ארוכה
             if(e.type === 'touchstart') e.preventDefault(); 
+            initAudio(); // מדליק את מנוע הסאונד
             
+            fpBtn.classList.add('scanning');
             scanLine.style.display = 'block';
-            scanLine.style.animation = 'scan 1.2s infinite linear';
-            scanStatus.innerText = "סורק נתונים... לא לעזוב";
+            scanLine.style.animation = 'scanSweep 1.5s infinite ease-in-out';
+            scanStatus.innerText = "סורק טביעה... מפעיל סונאר";
             
-            // זמן הלחיצה הדרוש: 2.5 שניות
+            playScanSound(); // מפעיל צליל רדאר מתמשך
+            
             scanTimer = setTimeout(() => {
                 isSuccess = true;
+                stopScanSound();
+                playSuccessSound(); // צליל וידוא
+                
+                scanLine.style.display = 'none';
                 scanLine.style.animation = 'none';
-                scanStatus.innerText = "זהות אושרה ✅ המערכת נפתחת...";
-                setTimeout(revealMessage, 1200);
+                fpBtn.style.background = 'rgba(0, 255, 100, 0.2)';
+                fpBtn.style.color = '#00ff66';
+                fpBtn.style.borderColor = '#00ff66';
+                scanStatus.style.color = '#00ff66';
+                scanStatus.innerText = "זהות אושרה ✅ גישה למעמקים ניתנה.";
+                
+                setTimeout(revealMessage, 1500);
             }, 2500); 
         };
 
         const stopScan = (e) => {
             if(isSuccess) return;
             clearTimeout(scanTimer);
+            stopScanSound();
+            
+            fpBtn.classList.remove('scanning');
             scanLine.style.display = 'none';
             scanLine.style.animation = 'none';
             if(scanStatus.innerText !== "") {
-                scanStatus.innerText = "הסריקה נקטעה. נסי שוב.";
+                scanStatus.innerText = "סריקה הופסקה. נא להחזיק רצוף.";
             }
         };
 
-        // תמיכה גם במסכי מגע וגם בעכבר
         fpBtn.addEventListener('mousedown', startScan);
         fpBtn.addEventListener('touchstart', startScan, {passive: false});
         window.addEventListener('mouseup', stopScan);
         window.addEventListener('touchend', stopScan);
 
-        // 3. מנוע הקלדת הטקסט 
+        // 4. מנוע הקלדת הברכה המעודכן
         const typedTextElement = document.getElementById('typed-text');
         const downloadBtn = document.getElementById('download-btn');
-
         const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-        // פונקציה להקלדה
-        const typeString = async (text, speed = 70) => {
+        const typeString = async (text, speed = 60) => {
             for(let i=0; i<text.length; i++) {
-                typedTextElement.innerHTML += text.charAt(i);
-                await sleep(speed);
+                // מפעיל תקתוק רק אם זה לא רווח
+                if(text.charAt(i) !== ' ') playTypeSound(); 
+                
+                if(text.charAt(i) === '|') {
+                    typedTextElement.innerHTML += "<br>";
+                } else {
+                    typedTextElement.innerHTML += text.charAt(i);
+                }
+                
+                // רנדומליות קלה במהירות כתיבה לתחושה אנושית
+                let currentSpeed = speed + (Math.random() * 30 - 15);
+                await sleep(currentSpeed);
             }
         };
 
-        // פונקציה למחיקה (Backspace)
-        const deleteString = async (count, speed = 50) => {
+        const deleteString = async (count, speed = 40) => {
             for(let i=0; i<count; i++) {
+                playTypeSound();
                 typedTextElement.innerHTML = typedTextElement.innerHTML.slice(0, -1);
                 await sleep(speed);
             }
         };
 
         const revealMessage = async () => {
+            scannerContainer.style.opacity = '0';
+            await sleep(500);
             scannerContainer.style.display = 'none';
+            
+            textContainer.style.opacity = '0';
             textContainer.style.display = 'block';
+            textContainer.style.transition = 'opacity 1s';
+            setTimeout(() => { textContainer.style.opacity = '1'; }, 100);
             
             await sleep(1000);
             
-            // רצף הברכה
-            await typeString("לליא אוחיון", 120);
-            await sleep(800);
-            await deleteString(11, 80); // מוחק את השם
+            // תסריט הברכה המשולב (מצ"ח + צלילה)
+            await typeString("תיק אישי: לליא אוחיון", 80);
+            await sleep(1000);
+            await deleteString(11, 50);
             await sleep(500);
             
-            await typeString("למפקדת 3,", 100);
-            await sleep(1000);
+            await typeString("למפקדת 3,", 80);
+            await sleep(600);
             typedTextElement.innerHTML += "<br><br>";
             
-            await typeString("רציתי להגיד לך המון תודה.", 70);
-            await sleep(600);
+            await typeString("רציתי להגיד לך המון תודה.", 55);
+            await sleep(500);
             typedTextElement.innerHTML += "<br>";
             
-            await typeString("על זה שאת תמיד עושה את המעבר,", 70);
-            await sleep(400);
+            await typeString("על זה שאת תמיד יורדת לעומקם של דברים (תרתי משמע 🤿),", 55);
+            await sleep(500);
             typedTextElement.innerHTML += "<br>";
             
-            await typeString("רואה את האנשים, ושמה לב גם לדברים הקטנים ביותר.", 70);
+            await typeString("רואה את האנשים מתחת לפני השטח, ושמה לב לפרטים הקטנים ביותר.", 55);
             await sleep(800);
             typedTextElement.innerHTML += "<br><br>";
 
-            await typeString("וכמובן, תודה מיוחדת...", 80);
-            await sleep(800);
+            await typeString("וכמובן, תודה מיוחדת...", 65);
+            await sleep(700);
             typedTextElement.innerHTML += "<br>";
             
-            await typeString("על זה שאת עוקצת ומצחיקה אותנו מהרגע הראשון! 👑", 70);
+            await typeString("על זה שאת תמיד דואגת לעקוץ ולהצחיק אותנו מהרגע הראשון! 👑", 55);
             await sleep(1000);
             typedTextElement.innerHTML += "<br><br>";
             
-            await typeString("בהערכה רבה 🤿", 100);
+            await typeString("בהערכה עמוקה 🌊", 80);
             
             await sleep(1000);
-            // חשיפת כפתור ההורדה
             downloadBtn.style.display = 'block';
         };
 
-        // 4. צילום והורדת המסך
+        // 5. צילום המסך למזכרת
         downloadBtn.addEventListener('click', () => {
-            downloadBtn.innerText = "מכין תמונה...";
-            downloadBtn.style.opacity = '0.5';
-            document.getElementById('cursor').style.display = 'none'; // מעלים את הסמן המהבהב בצילום
+            downloadBtn.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> שומר למזכרת...";
+            downloadBtn.style.opacity = '0.7';
+            document.getElementById('cursor').style.display = 'none'; 
             
             html2canvas(document.body, { 
-                backgroundColor: '#002f5a',
-                scale: 2 // איכות גבוהה
+                backgroundColor: '#002244',
+                scale: 2 
             }).then(canvas => {
                 const link = document.createElement('a');
-                link.download = 'Greeting_For_Commander.png';
+                link.download = 'Dive_Log_Commander_3.png';
                 link.href = canvas.toDataURL('image/png');
                 link.click();
                 
-                downloadBtn.innerText = "📸 נשמר בהצלחה!";
+                downloadBtn.innerHTML = "<i class='fa-solid fa-check'></i> נשמר בתיק!";
                 downloadBtn.style.opacity = '1';
                 setTimeout(() => {
-                    downloadBtn.innerText = "📸 שמירת למזכרת";
+                    downloadBtn.innerHTML = "<i class='fa-solid fa-download'></i> שמירת יומן חקירה";
                     document.getElementById('cursor').style.display = 'inline-block';
                 }, 3000);
             });
