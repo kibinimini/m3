@@ -74,7 +74,6 @@
         #quiz-container { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 400px; z-index: 20; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
         #quiz-title { font-size: 24px; color: #ffd700; margin-bottom: 30px; text-shadow: 0 0 10px #ffd700; font-weight: 900; text-align: center; }
         
-        /* כפתור נקי לפני שלוחצים עליו */
         .cmd-btn {
             background: rgba(46,0,79,0.8); border: 1px solid #ffd700; color: white; padding: 15px; margin: 8px;
             border-radius: 10px; font-family: 'Heebo', sans-serif; font-size: 20px; font-weight: bold;
@@ -83,10 +82,7 @@
 
         /* --- מסך 3: התגלות המלכה --- */
         #avia-reveal { display: none; flex-direction: column; align-items: center; justify-content: center; position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 30; }
-        
-        /* דואג שהמילים "מפקדת 5" יהיו תמיד בשורה אחת! */
         #reveal-name { font-size: 70px; font-weight: 900; color: white; text-shadow: 0 0 40px #ffd700, 0 0 10px #fff; transform: translateY(-50vh); opacity: 0; transition: all 2s cubic-bezier(0.2, 0.8, 0.2, 1); white-space: nowrap; }
-        
         #reveal-name.descend { transform: translateY(0); opacity: 1; }
         #reveal-crown { font-size: 100px; position: absolute; top: 20%; transform: translateY(-30vh) scale(3); opacity: 0; transition: all 1.2s cubic-bezier(0.5, 1.5, 0.4, 1); filter: drop-shadow(0 0 30px #ffd700); z-index: 35; }
         #reveal-crown.land { transform: translateY(0) scale(1); opacity: 1; }
@@ -112,10 +108,13 @@
         /* כפתורי סיום */
         .btn-row { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; position: relative; z-index: 10; display: none; padding-bottom: 20px; }
         .end-btn { width: 100%; border-radius: 12px; font-family: 'Heebo', sans-serif; font-size: 17px; font-weight: 700; cursor: pointer; transition: 0.3s; padding: 14px 20px; }
+        
         #download-btn { background: linear-gradient(90deg, rgba(46,0,79,0.9), rgba(255,215,0,0.3)); border: 1px solid #ffd700; color: #ffd700; }
         #download-btn:active { background: #ffd700; color: #2e004f; transform: scale(0.98); }
-        #whatsapp-btn { background: linear-gradient(90deg, #128C7E, #25D366); border: 1px solid #25D366; color: white; display: flex; justify-content: center; align-items: center; gap: 8px; }
-        #whatsapp-btn:active { transform: scale(0.98); filter: brightness(0.9); }
+        
+        /* עיצוב חדש ומסווה לכפתור הוואטסאפ */
+        #whatsapp-btn { background: linear-gradient(90deg, rgba(75,0,130,0.9), rgba(46,0,79,0.9)); border: 1px solid #ffd700; color: #ffd700; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        #whatsapp-btn:active { transform: scale(0.98); filter: brightness(1.2); }
     </style>
 </head>
 <body>
@@ -143,7 +142,7 @@
         <p id="scan-status"></p>
     </div>
 
-    <!-- חידון קומי מונפש -->
+    <!-- חידון אקסטרים -->
     <div id="quiz-container">
         <div id="quiz-title">מי המפקדת הכי טובה? 🤔</div>
         <button class="cmd-btn" data-num="1" onclick="blastButton(this, 'ambulance')">מפקדת 1</button>
@@ -171,7 +170,7 @@
         
         <div class="btn-row" id="btn-actions">
             <button id="download-btn" class="end-btn" onclick="downloadImage()"><i class="fa-solid fa-scroll"></i> שמירת המגילה</button>
-            <button id="whatsapp-btn" class="end-btn" onclick="openWhatsApp()"><i class="fa-brands fa-whatsapp" style="font-size: 20px;"></i> לזימון החייל בוואטסאפ</button>
+            <button id="whatsapp-btn" class="end-btn" onclick="openWhatsApp()">✨ כפתור סודי וחשוב ✨</button>
         </div>
     </div>
 
@@ -181,7 +180,6 @@
 
         const initAudio = () => { if(!audioCtx) audioCtx = new AudioContext(); if(audioCtx.state === 'suspended') audioCtx.resume(); };
 
-        // --- מערכת סאונדים ---
         const playScanSound = () => {
             if(!audioCtx) return;
             scanOscillator = audioCtx.createOscillator(); const gain = audioCtx.createGain();
@@ -241,7 +239,7 @@
             osc.start(); osc.stop(audioCtx.currentTime + 0.3);
         };
 
-        // --- רקע חלקיקים ---
+        // רקע חלקיקים
         const particlesContainer = document.getElementById('gold-particles');
         for(let i = 0; i < 40; i++) {
             let p = document.createElement('div'); p.className = 'gold-dust';
@@ -250,7 +248,7 @@
             particlesContainer.appendChild(p);
         }
 
-        // --- כספת קוד ---
+        // כספת קוד
         const checkPassword = () => {
             initAudio(); 
             const input = document.getElementById('pass-input').value.trim();
@@ -272,7 +270,7 @@
             }
         };
 
-        // --- סורק ---
+        // סורק
         const fpBtn = document.getElementById('fingerprint-btn');
         const scanLine = document.getElementById('scan-line');
         const scanStatus = document.getElementById('scan-status');
@@ -310,7 +308,7 @@
         fpBtn.addEventListener('mousedown', startScan); fpBtn.addEventListener('touchstart', startScan, {passive: false});
         window.addEventListener('mouseup', stopScan); window.addEventListener('touchend', stopScan);
 
-        // --- אנימציות חידון מבוססות JS (בלי פילטרים זולים) ---
+        // אנימציות חידון
         let clickedCount = 0;
         window.blastButton = function(btn, type) {
             if(btn.disabled) return;
@@ -320,149 +318,60 @@
             
             let num = btn.getAttribute('data-num');
             
-            // מחיקת מסגרת הכפתור כדי להשאיר רק את הסצנה!
-            btn.style.background = 'transparent';
-            btn.style.border = 'none';
-            btn.style.boxShadow = 'none';
-            btn.innerHTML = '';
-            btn.style.cursor = 'default';
+            btn.style.background = 'transparent'; btn.style.border = 'none'; btn.style.boxShadow = 'none';
+            btn.innerHTML = ''; btn.style.cursor = 'default';
             
-            // בניית הבמה (Wrapper)
             let wrap = document.createElement('div');
-            wrap.style.position = 'relative';
-            wrap.style.width = '100%';
-            wrap.style.height = '40px';
-            wrap.style.display = 'flex';
-            wrap.style.alignItems = 'center';
-            wrap.style.justifyContent = 'center';
+            wrap.style.position = 'relative'; wrap.style.width = '100%'; wrap.style.height = '40px';
+            wrap.style.display = 'flex'; wrap.style.alignItems = 'center'; wrap.style.justifyContent = 'center';
             btn.appendChild(wrap);
             
             let target = document.createElement('div');
             target.innerHTML = `מפקדת ${num} 🏃‍♀️`;
-            target.style.position = 'absolute';
-            target.style.transition = 'all 2.5s ease-in-out';
-            target.style.fontSize = '22px';
-            target.style.color = '#fff';
-            target.style.whiteSpace = 'nowrap';
+            target.style.position = 'absolute'; target.style.transition = 'all 2.5s ease-in-out';
+            target.style.fontSize = '22px'; target.style.color = '#fff'; target.style.whiteSpace = 'nowrap';
             
             let chaser = document.createElement('div');
-            chaser.style.position = 'absolute';
-            chaser.style.fontSize = '35px';
-            chaser.style.transition = 'all 2.5s ease-in-out';
-            chaser.style.whiteSpace = 'nowrap';
+            chaser.style.position = 'absolute'; chaser.style.fontSize = '35px';
+            chaser.style.transition = 'all 2.5s ease-in-out'; chaser.style.whiteSpace = 'nowrap';
             
-            wrap.appendChild(target);
-            wrap.appendChild(chaser);
+            wrap.appendChild(target); wrap.appendChild(chaser);
             
-            // סצנה 1: אמבולנס (אוסף ונוסע שמאלה)
             if (type === 'ambulance') {
-                chaser.innerHTML = '🚑';
-                chaser.style.transform = 'translateX(250px)'; // מתחיל מימין
-                target.style.transform = 'translateX(0)';
-
-                setTimeout(() => {
-                    chaser.style.transform = 'translateX(50px)'; // האמבולנס מתקרב
-                    target.style.transform = 'translateX(-30px)'; // היא רצה שמאלה
-                }, 100);
-
-                setTimeout(() => {
-                    target.style.opacity = '0'; // היא נאספת
-                    chaser.innerHTML = '🚑💨';
-                    chaser.style.transition = 'all 2s linear';
-                    chaser.style.transform = 'translateX(-400px)'; // האמבולנס טס שמאלה החוצה
-                }, 2100);
+                chaser.innerHTML = '🚑'; chaser.style.transform = 'translateX(250px)'; target.style.transform = 'translateX(0)';
+                setTimeout(() => { chaser.style.transform = 'translateX(50px)'; target.style.transform = 'translateX(-30px)'; }, 100);
+                setTimeout(() => { target.style.opacity = '0'; chaser.innerHTML = '🚑💨'; chaser.style.transition = 'all 2s linear'; chaser.style.transform = 'translateX(-400px)'; }, 2100);
             }
-            
-            // סצנה 2: דינוזאור
             else if (type === 'dino') {
-                chaser.innerHTML = '🦖';
-                chaser.style.transform = 'translateX(200px)';
-                target.style.transform = 'translateX(0)';
-                
-                setTimeout(() => {
-                    chaser.style.transform = 'translateX(60px)'; // רודף
-                    target.style.transform = 'translateX(-20px)'; // רצה
-                }, 100);
-                
-                setTimeout(() => {
-                    target.innerHTML = `מפקדת ${num} 😱`;
-                    chaser.style.transition = 'all 2s linear';
-                    target.style.transition = 'all 2s linear';
-                    chaser.style.transform = 'translateX(-400px)'; // מבריח אותה לגמרי
-                    target.style.transform = 'translateX(-500px)';
-                }, 2100);
+                chaser.innerHTML = '🦖'; chaser.style.transform = 'translateX(200px)'; target.style.transform = 'translateX(0)';
+                setTimeout(() => { chaser.style.transform = 'translateX(60px)'; target.style.transform = 'translateX(-20px)'; }, 100);
+                setTimeout(() => { target.innerHTML = `מפקדת ${num} 😱`; chaser.style.transition = 'all 2s linear'; target.style.transition = 'all 2s linear'; chaser.style.transform = 'translateX(-400px)'; target.style.transform = 'translateX(-500px)'; }, 2100);
             }
-            
-            // סצנה 3: צלילה לים
             else if (type === 'dive') {
-                target.innerHTML = `מפקדת ${num} 🤿`;
-                target.style.transform = 'translateX(0) translateY(0)';
-                
-                chaser.innerHTML = '🌊 🫧';
-                chaser.style.transform = 'translateX(0) translateY(30px)';
-                chaser.style.opacity = '0';
-                
-                setTimeout(() => {
-                    target.style.transform = 'translateX(0) translateY(60px) rotate(180deg) scale(0.5)'; // מסתובבת ושוקעת לים
-                    target.style.opacity = '0';
-                    chaser.style.transform = 'translateX(0) translateY(-10px)'; // הגל עולה
-                    chaser.style.opacity = '1';
-                }, 200);
-                
-                setTimeout(() => {
-                    chaser.style.opacity = '0'; // המים נרגעים
-                }, 2100);
+                target.innerHTML = `מפקדת ${num} 🤿`; target.style.transform = 'translateX(0) translateY(0)';
+                chaser.innerHTML = '🌊 🫧'; chaser.style.transform = 'translateX(0) translateY(30px)'; chaser.style.opacity = '0';
+                setTimeout(() => { target.style.transform = 'translateX(0) translateY(60px) rotate(180deg) scale(0.5)'; target.style.opacity = '0'; chaser.style.transform = 'translateX(0) translateY(-10px)'; chaser.style.opacity = '1'; }, 200);
+                setTimeout(() => { chaser.style.opacity = '0'; }, 2100);
             }
-            
-            // סצנה 4: מרדף פושע (היא רודפת אחרי הפושע)
             else if (type === 'police') {
-                target.innerHTML = `מפקדת ${num} 👮‍♀️`;
-                target.style.transform = 'translateX(100px)'; // היא מתחילה מאחור
-                
-                chaser.innerHTML = '🦹‍♂️💰'; // הפושע
-                chaser.style.transform = 'translateX(-20px)'; // הפושע מקדימה
-                
-                setTimeout(() => {
-                    chaser.style.transition = 'all 2.5s linear';
-                    target.style.transition = 'all 2.5s linear';
-                    chaser.style.transform = 'translateX(-400px)'; // הפושע בורח שמאלה
-                    target.style.transform = 'translateX(-300px)'; // היא רודפת אחריו שמאלה
-                }, 100);
+                target.innerHTML = `מפקדת ${num} 👮‍♀️`; target.style.transform = 'translateX(100px)';
+                chaser.innerHTML = '🦹‍♂️💰'; chaser.style.transform = 'translateX(-20px)';
+                setTimeout(() => { chaser.style.transition = 'all 2.5s linear'; target.style.transition = 'all 2.5s linear'; chaser.style.transform = 'translateX(-400px)'; target.style.transform = 'translateX(-300px)'; }, 100);
             }
-            
-            // סצנה 6: נחש מכיש
             else if (type === 'snake') {
-                target.innerHTML = `מפקדת ${num} 🚶‍♀️`;
-                target.style.transform = 'translateX(0)';
-                chaser.innerHTML = '🐍';
-                chaser.style.transform = 'translateX(-150px)'; // מתגנב משמאל
-                
-                setTimeout(() => {
-                    chaser.style.transform = 'translateX(-40px)'; // מתקרב
-                }, 100);
-                
-                setTimeout(() => {
-                    chaser.style.transition = 'all 0.1s';
-                    chaser.style.transform = 'translateX(-20px)'; // ביס!
-                    target.innerHTML = `מפקדת ${num} 😵`;
-                }, 2100);
-                
-                setTimeout(() => {
-                    chaser.style.transition = 'all 2s linear';
-                    target.style.transition = 'all 2s linear';
-                    chaser.style.transform = 'translateX(-300px)'; // זוחל חזרה שמאלה
-                    target.style.transform = 'translateY(80px)'; // היא נופלת למטה
-                    target.style.opacity = '0';
-                }, 2500);
+                target.innerHTML = `מפקדת ${num} 🚶‍♀️`; target.style.transform = 'translateX(0)';
+                chaser.innerHTML = '🐍'; chaser.style.transform = 'translateX(-150px)';
+                setTimeout(() => { chaser.style.transform = 'translateX(-40px)'; }, 100);
+                setTimeout(() => { chaser.style.transition = 'all 0.1s'; chaser.style.transform = 'translateX(-20px)'; target.innerHTML = `מפקדת ${num} 😵`; }, 2100);
+                setTimeout(() => { chaser.style.transition = 'all 2s linear'; target.style.transition = 'all 2s linear'; chaser.style.transform = 'translateX(-300px)'; target.style.transform = 'translateY(80px)'; target.style.opacity = '0'; }, 2500);
             }
             
-            // בדיקה אם לחצו על כולם (מחכה 4 שניות לסוף האנימציות)
             if (clickedCount === 5) {
                 setTimeout(revealQueen, 4500);
             }
         };
 
-        // --- התגלות המלכה (מסך נקי, טקסט אחיד בשורה אחת) ---
+        // התגלות המלכה
         const aviaReveal = document.getElementById('avia-reveal');
         const revealName = document.getElementById('reveal-name');
         const revealCrown = document.getElementById('reveal-crown');
@@ -487,7 +396,7 @@
             }, 4500);
         };
 
-        // --- הקלדת הברכה עם גלילה אוטומטית ---
+        // הקלדת ברכה
         const typedTextElement = document.getElementById('typed-text');
         const btnActions = document.getElementById('btn-actions');
         const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -498,9 +407,7 @@
                 if(text.charAt(i) === '|') typedTextElement.innerHTML += "<br>";
                 else typedTextElement.innerHTML += text.charAt(i);
                 
-                // גלילה אוטומטית שתמיד נראה את סוף הטקסט נכתב!
                 textContainer.scrollTop = textContainer.scrollHeight; 
-                
                 await sleep(speed + (Math.random() * 20 - 10));
             }
         };
@@ -575,7 +482,6 @@
             downloadBtn.innerHTML = "<i class='fa-solid fa-spinner fa-spin'></i> מכין מגילה...";
             document.getElementById('cursor').style.display = 'none'; 
             
-            // לפני צילום מסך, גולל הכי למעלה כדי לצלם את תחילת ההודעה
             textContainer.scrollTop = 0;
             
             html2canvas(document.body, { backgroundColor: '#1a0033', scale: 2 }).then(canvas => {
@@ -586,7 +492,7 @@
                 
                 downloadBtn.innerHTML = "<i class='fa-solid fa-check'></i> נשמר בהצלחה!";
                 setTimeout(() => {
-                    downloadBtn.innerHTML = "<i class='fa-solid fa-scroll'></i> שמירת המגילה";
+                    downloadBtn.innerHTML = "<i class='fa-solid fa-scroll'></i> שמירה ";
                     document.getElementById('cursor').style.display = 'inline-block';
                 }, 3000);
             });
@@ -594,7 +500,7 @@
 
         window.openWhatsApp = () => {
             const phone = "972529696769";
-            const text = encodeURIComponent("הפיה האהובה עלי");
+            const text = encodeURIComponent("המפקדת עכשיו אפשר לשלוח לך הודעות בוואטסאפ?");
             window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
         };
     </script>
